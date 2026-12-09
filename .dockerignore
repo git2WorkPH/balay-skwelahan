@@ -1,0 +1,9 @@
+**
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!apps/
+!apps/api/
+!apps/api/**
+apps/api/node_modules
+apps/api/dist

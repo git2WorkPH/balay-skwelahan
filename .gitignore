@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.build/
+DerivedData/
+local-secrets/
+.env
+xcuserdata/
+.DS_Store
+/apps/mobile/LocalSigning.xcconfig
+/docs/
+/README.md

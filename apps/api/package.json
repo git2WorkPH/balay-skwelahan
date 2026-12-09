@@ -1,0 +1,20 @@
+{
+  "name": "@skwelahan-balay/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "10.3.0",
+    "@fastify/swagger": "9.5.1",
+    "drizzle-orm": "0.44.7",
+    "fastify": "5.7.4",
+    "pg": "8.16.3",
+    "zod": "4.1.13"
+  },
+  "devDependencies": { "@types/node": "24.10.1", "@types/pg": "8.15.6", "typescript": "5.9.3", "vitest": "4.0.15" }
+}

@@ -1,0 +1,8 @@
+{
+  admin off
+  auto_https disable_redirects
+}
+https:// {
+  tls /certs/server.crt /certs/server.key
+  reverse_proxy api:3000
+}

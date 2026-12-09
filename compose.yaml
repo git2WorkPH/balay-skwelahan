@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: homelearn
+      POSTGRES_DB: homelearn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Provide a local database password}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homelearn -d homelearn"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    networks: [database]
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["node", "dist/migrate.js"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Provide a local database URL}
+      APP_DATABASE_URL: ${APP_DATABASE_URL:?Provide a restricted local API database URL}
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [database]
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:?Provide a restricted local API database URL}
+      SETUP_CODE_FILE: /run/secrets/setup_code
+    secrets: [setup_code]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [database, backend]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  https:
+    image: caddy:2
+    ports:
+      - "${LAN_BIND_ADDRESS:?Provide the intended LAN interface address}:8443:443"
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${LOCAL_CERTS_DIR:-./local-secrets/certs}:/certs:ro
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [backend, ingress]
+networks:
+  ingress: {}
+  backend: {internal: true}
+  database: {internal: true}
+volumes:
+  database: {}
+secrets:
+  setup_code:
+    file: ${LOCAL_SETUP_CODE_FILE:-./local-secrets/setup-code}
