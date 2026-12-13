@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node infrastructure/start.mjs",
     "pair": "node infrastructure/pair.mjs",
+    "cert:lan": "node infrastructure/cert-lan.mjs",
     "migrate": "node infrastructure/migrate.mjs",
     "lint": "oxlint apps/api/src",
     "typecheck": "pnpm --filter @skwelahan-balay/api typecheck",
