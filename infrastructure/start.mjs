@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { parseEnv } from 'node:util';
 import { existsSync,readFileSync,statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -20,12 +21,12 @@ function compose(args,message){
   }
   return result.stdout.trim();
 }
-function health(address,ca){
+function health(address,ca,port=8443){
   return new Promise(resolveCheck=>{
-    const req=get({hostname:address,port:8443,path:'/healthz',ca,rejectUnauthorized:true,timeout:3000},res=>{
+    const req=get({hostname:address,port,path:'/healthz',ca,rejectUnauthorized:true,timeout:3000},res=>{
       let body='';
       res.on('data',chunk=>{body+=chunk;});
-      res.on('end',()=>resolveCheck(res.statusCode===200&&body.includes('"status":"ok"')));
+      res.on('end',()=>resolveCheck(res.statusCode===200&&body.includes('"status":"ok"')&&(port!==8444||body.includes('"developmentMode":true'))));
     });
     req.on('timeout',()=>req.destroy());
     req.on('error',()=>resolveCheck(false));
@@ -33,10 +34,34 @@ function health(address,ca){
 }
 try{
   if(!existsSync(file))fail('No local dotenv configuration found.');
+  const context = spawnSync('docker', ['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'], {
+    cwd: root, env, encoding: 'utf8', stdio: 'pipe'
+  });
+  const endpoint = (!env.DOCKER_CONTEXT && env.DOCKER_HOST) || context.stdout?.trim();
+  if (!endpoint?.startsWith('unix://')) fail('Use a local Docker context to start Skwelahan-Balay.');
   const config=JSON.parse(compose(['config','--format','json'],'Check Compose and the required local dotenv variables.'));
   const address=config.services.https.ports[0].host_ip;
   if(!isIPv4(address)||!/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address))fail('Use a private or loopback LAN_BIND_ADDRESS.');
-  if (parseEnv(readFileSync(file,'utf8')).DEVELOPMENT_MODE === 'true') fail('Set DEVELOPMENT_MODE=false for household startup.');
+  const demo = parseEnv(readFileSync(file,'utf8')).DEVELOPMENT_MODE === 'true';
+  const certs=config.services.https.volumes.find(v=>v.target==='/certs').source;
+  const practice=(...args)=>spawnSync('docker',['compose','--env-file','/dev/null','-p','skwelahan-practice','-f','compose.development.yaml',...args],{
+    cwd:root,stdio:'pipe',env:{...env,DEMO_ADMIN:randomBytes(32).toString('hex'),DEMO_PASSWORD:randomBytes(32).toString('hex'),DEMO_BIND:address,DEMO_CERTS:certs}
+  });
+  if(demo){
+    const ca=readFileSync(resolve(certs,'../ca.crt'));
+    console.log('Development Mode • shared synthetic data only. Restart resets practice records.');
+    if(practice('up','--force-recreate','--build','-d','--wait').status!==0)fail('Development Mode failed to start. Check local Docker capacity and port 8444.');
+    for(let i=0;i<8;i++){
+      if(await health(address,ca,8444)){
+        console.log('Development Mode ready on HTTPS port 8444. Household service unchanged.');
+        process.exit(0);
+      }
+      await new Promise(done=>setTimeout(done,1000));
+    }
+    practice('stop');
+    fail('Development HTTPS verification failed.');
+  }
+  if(practice('stop').status!==0)fail('Could not confirm the practice service stopped.');
   const db=new URL(config.services.api.environment.DATABASE_URL);
   const migration=new URL(config.services.migrate.environment.DATABASE_URL);
   if(db.hostname!=='db'||db.username!=='homelearn_app'||db.pathname!==migration.pathname||migration.hostname!=='db'||db.searchParams.has('user'))fail('APP_DATABASE_URL must use homelearn_app and the Compose database.');

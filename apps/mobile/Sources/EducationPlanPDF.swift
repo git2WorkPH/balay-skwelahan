@@ -49,7 +49,7 @@ enum EducationPlanPDF {
     }
 
     @MainActor
-    static func save(_ text: String) throws -> URL {
+    static func save(_ text: String, report: Bool = false) throws -> URL {
         let bounds = CGRect(x: 0, y: 0, width: 595, height: 842)
         let margin: CGFloat = 44
         let content = bounds.insetBy(dx: margin, dy: margin)
@@ -75,12 +75,12 @@ enum EducationPlanPDF {
         }
 
         let root = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        var directory = root.appending(path: "Education plans", directoryHint: .isDirectory)
+        var directory = root.appending(path: report ? "Learning reports" : "Education plans", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var resourceValues = URLResourceValues()
         resourceValues.isExcludedFromBackup = true
         try directory.setResourceValues(resourceValues)
-        let file = directory.appending(path: "Education plan " + UUID().uuidString + ".pdf")
+        let file = directory.appending(path: (report ? "Learning report " : "Education plan ") + UUID().uuidString + ".pdf")
         try data.write(to: file, options: [.atomic, .completeFileProtection])
         return file
     }

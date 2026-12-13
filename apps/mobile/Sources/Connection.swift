@@ -70,12 +70,14 @@ struct FoundationClient {
         }
     }
 
-    func checkServer() async throws {
-        struct Health: Decodable { let status: String }
+    func checkServer() async throws -> Bool {
+        struct Health: Decodable { let status: String; let developmentMode: Bool? }
         let bytes = try await request("healthz")
-        guard try JSONDecoder().decode(Health.self, from: bytes).status == "ok" else {
+        let health = try JSONDecoder().decode(Health.self, from: bytes)
+        guard health.status == "ok" else {
             throw ConnectionError.invalidResponse
         }
+        return health.developmentMode == true
     }
 
     func signIn(path: String, fields: [String: String]) async throws -> String {
@@ -106,8 +108,12 @@ struct FoundationClient {
         try JSONDecoder().decode(type, from: await request(path, token: token, query: query))
     }
 
-    func submit<T: Encodable>(_ body: T, path: String, token: String) async throws {
-        _ = try await request(path, method: "POST", token: token, body: JSONEncoder().encode(body))
+    func submit<T: Encodable>(_ body: T, path: String, token: String, method: String = "POST") async throws {
+        _ = try await request(path, method: method, token: token, body: JSONEncoder().encode(body))
+    }
+
+    func send(_ path: String, method: String, token: String) async throws {
+        _ = try await request(path, method: method, token: token)
     }
 
     private func request(
@@ -117,6 +123,7 @@ struct FoundationClient {
         if !query.isEmpty { endpoint = endpoint.appending(queryItems: query) }
         var request = URLRequest(url: endpoint)
         request.httpMethod = method
+        if path.hasSuffix("/media") { request.timeoutInterval = 75 }
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

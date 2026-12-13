@@ -169,6 +169,12 @@ struct CurriculumScreen: View {
                                     Text(unit.evidence).font(.footnote)
                                     if !unit.customNote.isEmpty { Text(unit.customNote) }
                                     Link(unit.mapping.outcome + " · NESA", destination: unit.mapping.source)
+                                    if let planner {
+                                        NavigationLink("Find resources") {
+                                            ResourceLibraryScreen(client: planner.resources, programRevision: selected?.id, subject: unit.subject,
+                                                                  stage: plan.stage, objective: String(unit.objective.prefix(120)))
+                                        }
+                                    }
                                 }.padding(.vertical, 4)
                             }
                         }

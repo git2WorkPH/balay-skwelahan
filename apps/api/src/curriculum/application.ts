@@ -1,6 +1,6 @@
-import type { Actor } from '../domain.js';
-import { generatePlan } from './plan.js';
-import type { Plan, PlanInput } from './plan.js';
+import type { Actor } from "../domain.js";
+import { generatePlan } from "./plan.js";
+import type { Plan, PlanInput } from "./plan.js";
 
 export interface ProgramRevision {
   id: string;
@@ -11,11 +11,20 @@ export interface ProgramState {
   activeRevisionId: string | null;
   history: ProgramRevision[];
 }
-export type WriteResult = 'saved' | 'not_found' | 'conflict';
+export type WriteResult = "saved" | "not_found" | "conflict";
 export interface ProgramStore {
   read(actor: Actor, learnerId: string): Promise<ProgramState | undefined>;
-  save(actor: Actor, learnerId: string, plan: Plan, expectedRevision?: string): Promise<WriteResult>;
-  activate(actor: Actor, learnerId: string, revisionId: string): Promise<WriteResult>;
+  save(
+    actor: Actor,
+    learnerId: string,
+    plan: Plan,
+    expectedRevision?: string,
+  ): Promise<WriteResult>;
+  activate(
+    actor: Actor,
+    learnerId: string,
+    revisionId: string,
+  ): Promise<WriteResult>;
 }
 
 export class CurriculumApplication {
@@ -27,7 +36,12 @@ export class CurriculumApplication {
 
   save(actor: Actor, learnerId: string, input: PlanInput) {
     const { expectedRevision, ...settings } = input;
-    return this.store.save(actor, learnerId, generatePlan(settings), expectedRevision);
+    return this.store.save(
+      actor,
+      learnerId,
+      generatePlan(settings),
+      expectedRevision,
+    );
   }
 
   activate(actor: Actor, learnerId: string, revisionId: string) {

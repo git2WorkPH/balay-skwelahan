@@ -1,4 +1,10 @@
 import type { PairDevice } from './pairing.js';
+import { registerSync } from "./sync/http.js";
+import type { Synchronise } from "./sync/application.js";
+import { registerReports } from "./reports/http.js";
+import type { reports } from "./reports/application.js";
+import type { Portfolio } from "./portfolio/application.js";
+import { registerPortfolio } from "./portfolio/http.js";
 import Fastify from 'fastify';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
@@ -12,6 +18,9 @@ import { bootstrapInput, credentials, learnerInput, redemptionInput } from './do
 import type { PlannerApplication } from './planner/application.js';
 import { registerPlanner } from './planner/http.js';
 
+import type { ResourceApplication } from './resources/application.js';
+import { registerResources } from './resources/http.js';
+
 const invalid = { code: 'invalid_input' };
 const unauthorised = { code: 'unauthorised' };
 const failed = { code: 'request_failed' };
@@ -21,7 +30,7 @@ const problemResponse = jsonSchema(z.object({ code: z.string() }));
 const learnerResponse = z.object({ id: z.uuid(), displayName: z.string() });
 const secured = [{ bearer: [] }];
 
-export async function buildHttp(application: HouseholdApplication, dummyHash: string, curriculum: CurriculumApplication, planner: PlannerApplication, pairing?: PairDevice) {
+export async function buildHttp(application: HouseholdApplication, dummyHash: string, curriculum: CurriculumApplication, planner: PlannerApplication, resources: ResourceApplication, portfolio: Portfolio, generate: ReturnType<typeof reports>, sync: Synchronise, issueDemo?: () => Promise<{token:string;expiresAt:string}>, pairing?: PairDevice) {
   const api = Fastify({ logger: false, bodyLimit: 8192, ajv: { customOptions: { coerceTypes: false, removeAdditional: false } } });
   await api.register(rateLimit, { max: 120, timeWindow: '1 minute' });
   await api.register(swagger, {
@@ -35,15 +44,23 @@ export async function buildHttp(application: HouseholdApplication, dummyHash: st
     return reply.code(status >= 400 && status < 500 ? status : 500).send(status === 400 ? invalid : failed);
   });
   api.addHook('onSend', async (_request, reply) => { reply.header('Cache-Control', 'no-store'); });
-  api.get('/healthz', { schema: { response: { 200: jsonSchema(z.object({ status: z.literal('ok') })) } } }, async () => ({ status: 'ok' }));
+  api.get('/healthz', { schema: { response: { 200: jsonSchema(z.object({ status: z.literal('ok'), developmentMode:z.boolean().optional() })) } } }, async () => ({ status: 'ok', ...(issueDemo ? {developmentMode:true} : {}) }));
   api.get('/openapi.json', { schema: { hide: true } }, async () => api.swagger());
 
   const strictRate = { rateLimit: { max: 6, timeWindow: '1 minute' } };
-  if (pairing) {
+  if (pairing && !issueDemo) {
     const ticket = z.strictObject({code:z.string().regex(/^[a-f0-9]{64}$/)});
     api.post('/v1/pair',{config:strictRate,schema:{body:jsonSchema(ticket),response:{200:sessionResponse,403:problemResponse}}},async(req,reply)=>{
       const result=await pairing.redeem(ticket.parse(req.body).code);
       return result ?? reply.code(403).send(unauthorised);
+    });
+  }
+  if (issueDemo) {
+    api.post('/v1/development/session',{config:strictRate,schema:{response:{200:sessionResponse}}},issueDemo);
+    api.addHook('onRequest',async (req,reply)=>{
+      if (req.method==='POST' && ['/v1/setup','/v1/sessions','/v1/invitations','/v1/invitations/redeem'].includes(req.routeOptions.url ?? '')) {
+        return reply.code(403).send(unauthorised);
+      }
     });
   }
   api.post('/v1/setup', {
@@ -108,5 +125,9 @@ export async function buildHttp(application: HouseholdApplication, dummyHash: st
   });
   registerCurriculum(api, curriculum, authenticate);
   registerPlanner(api, planner, authenticate);
+  registerResources(api, resources, authenticate);
+  registerPortfolio(api, portfolio, authenticate);
+  registerReports(api, generate, authenticate);
+  registerSync(api, sync, authenticate);
   return api;
 }

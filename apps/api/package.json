@@ -5,7 +5,9 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "start": "node dist/server.js",
+    "start": "node ../../infrastructure/start.mjs",
+    "start:runtime": "node dist/server.js",
+    "format": "pnpm oxlint --fix",
     "test": "vitest run"
   },
   "dependencies": {

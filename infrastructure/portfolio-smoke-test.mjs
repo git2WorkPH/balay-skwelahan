@@ -1,0 +1,115 @@
+// Run only inside the isolated synthetic API container.
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:3000/v1/';
+let token;
+async function call(method,path,body,status=204) {
+  const response=await fetch(base+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},
+    body:body?JSON.stringify(body):undefined});
+  assert.equal(response.status,status);
+  if(status===200||status===201){const text=await response.text();return text?JSON.parse(text):undefined;}
+}
+const session=await call('POST','setup',{username:'synthetic',password:randomBytes(24).toString('hex'),code:readFileSync('/tmp/setup','utf8').trim(),householdName:'Test'},201);
+token=session.token;
+for(const displayName of ['CHILD_A','CHILD_B']) await call('POST','learners',{displayName},201);
+const [a,b]=await call('GET','learners',null,200);
+const path='learners/'+a.id+'/portfolio';
+const other='learners/'+b.id+'/portfolio';
+const note={subject:'Science',objective:'Sort',date:'2027-01-01',note:'Sorted shapes',reviewed:false,include:false};
+const program='learners/'+a.id+'/program';
+await call('POST',program+'/revisions',{yearLevel:0,weeks:[10,10,10,10]},201);
+const revisionId=(await call('GET',program,null,200)).history[0].id;
+await call('POST',program+'/activation',{revisionId});
+const units=await call('GET',path+'/units',null,200);
+assert.equal(units.length,24);
+note.unit=units[0].id;
+await call('POST',other,note,409);
+await call('POST',path,note);
+const [row]=await call('GET',path,null,200);
+assert.equal(row.unitLabel,units[0].label);
+assert.equal(row.content.level,undefined);
+assert.equal((await call('GET',other,null,200)).length,0);
+const item=path+'/'+row.id;
+await call('PUT',item,{...note,revision:1,level:'Developing'});
+await call('PUT',item,{...note,revision:1},409);
+const reports='learners/'+a.id+'/reports?kind=Progress&term=1';
+const draft=await call('GET',reports,null,200);
+assert.equal(draft.rows.length,6);
+assert.equal(draft.rows.filter(r=>r.latest==='Developing').length,1);
+assert.equal(draft.rows.some(r=>r.achieved),false);
+assert.equal(JSON.stringify(draft).includes(note.note),false);
+assert.equal((await call('GET',reports.replace(a.id,b.id),null,200)).rows.length,0);
+await call('GET',reports.replace(a.id,globalThis.crypto.randomUUID()),null,404);
+await call('GET',reports+'&notes=invalid',null,400);
+await call('POST','occurrences',{requestId:globalThis.crypto.randomUUID(),title:'Shared reading',subject:'English',
+  date:note.date,time:'09:30',minutes:20,learners:[a.id,b.id],repeatWeeks:1},201);
+const [lesson]=(await call('GET','planner?from='+note.date+'&to='+note.date,null,200)).occurrences;
+const participant=lesson.participants.find(p=>p.learnerId===a.id);
+await call('POST',path,{...note,lesson:lesson.id,reviewed:true,include:true,note:'Synthetic reading'});
+assert.equal((await call('GET',reports,null,200)).rows.some(r=>r.delivered),false);
+await call('POST','participations/'+participant.id+'/state',{state:'completed',actualDate:note.date,actualMinutes:18,
+  expectedRevision:participant.revision,expectedOccurrenceRevision:lesson.revision});
+const annual=reports.replace('term=1','term=0');
+const delivered=await call('GET',annual,null,200);
+assert.equal(delivered.rows.filter(r=>r.delivered).length,1);
+assert.equal(delivered.rows.some(r=>r.achieved),false);
+assert.equal(delivered.csv.includes('Synthetic reading'),false);
+assert.equal((await call('GET',annual.replace(a.id,b.id),null,200)).summary.some(s=>s.includes('0 completed lessons')),true);
+const renewal=await call('GET',annual.replace('Progress','Renewal')+'&notes=yes&subject=English',null,200);
+assert.equal(renewal.csv.includes('Synthetic reading'),true);
+assert.equal(renewal.lines.join(' ').includes('Next registration period'),true);
+console.log('PASS report smoke');
+const part={transfer:'sample-transfer',kind:'photo',last:true,index:0,data:'YWJj'};
+await call('PUT',item+'/media',part,409);
+const generate=(args)=>execFileSync('ffmpeg',['-v','error','-f','lavfi','-i','color=blue:s=320x240:d=1',...args,'pipe:1']).toString('base64');
+part.data=generate(['-frames:v','1','-f','image2pipe','-c:v','mjpeg']);
+await call('PUT',item+'/media',part);
+await call('PUT',item+'/media',part);
+await call('GET',other+'/'+row.id+'/media',null,404);
+assert.equal((await call('GET',item+'/thumbnail',null,200)).kind,'photo');
+await call('DELETE',item+'/1',null,409);
+await call('DELETE',item+'/2');
+await call('GET',item+'/media',null,404);
+await call('POST',path,note);
+const [video]=await call('GET',path,null,200);
+const url=path+'/'+video.id+'/media';
+await call('PUT',url,{...part,kind:'video',data:generate(['-c:v','libx264','-movflags','frag_keyframe+empty_moov','-f','mp4'])});
+assert.equal((await call('GET',url,null,200)).kind,'video');
+await call('POST',path,note);
+const [worksheet]=await call('GET',path,null,200);
+const pdfUrl=path+'/'+worksheet.id+'/media';
+let pdf='%PDF-1.4\n';
+const offsets=[];
+for(const object of ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> >>']){
+  offsets.push(pdf.length);
+  pdf+=offsets.length+' 0 obj\n'+object+'\nendobj\n';
+}
+const xref=pdf.length;
+pdf+='xref\n0 4\n0000000000 65535 f \n'+offsets.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+const sheet={...part,kind:'worksheet',last:false,data:Buffer.from(pdf.padEnd(384*1024,' ')).toString('base64')};
+await call('PUT',pdfUrl,sheet);
+await call('PUT',pdfUrl,sheet);
+await call('PUT',pdfUrl,{...sheet,index:1,last:true,data:'Cg=='});
+assert.equal((await call('GET',pdfUrl,null,200)).kind,'photo');
+const snapshot=await call('GET','sync',null,200);
+assert.equal(snapshot.learners.find(l=>l.id===a.id).units.length,24);
+assert.ok(snapshot.documents.length);
+const pending=snapshot.lessons.find(l=>l.learner===b.id);
+const sync={owner:snapshot.owner,change:{id:crypto.randomUUID(),kind:'complete',learner:b.id,participation:pending.id,
+  date:note.date,revision:pending.revision,occurrenceRevision:pending.occurrenceRevision}};
+await call('POST','sync',{...sync,owner:crypto.randomUUID()},409);
+await Promise.all([call('POST','sync',sync),call('POST','sync',sync)]);
+await call('POST','sync',{...sync,change:{...sync.change,id:crypto.randomUUID()}},409);
+await call('POST','sync',{...sync,change:{...sync.change,date:'2027-01-02'}},409);
+const journal={owner:snapshot.owner,change:{id:crypto.randomUUID(),learner:b.id,date:note.date,kind:'journal',subject:'Reading',note:'Synthetic offline',level:'Developing'}};
+await call('POST','sync',journal);
+await call('POST','sync',journal);
+assert.equal((await call('GET',other,null,200)).length,1);
+console.log('PASS sync smoke');
+token=undefined;
+await call('GET','sync',null,401);
+await call('GET',reports,null,401);
+await call('GET',url,null,401);
+console.log('PASS portfolio smoke');

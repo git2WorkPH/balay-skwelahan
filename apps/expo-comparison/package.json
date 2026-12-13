@@ -1,0 +1,32 @@
+{
+  "name": "@skwelahan-balay/expo-comparison",
+  "private": true,
+  "version": "0.1.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "EXPO_NO_TELEMETRY=1 EXPO_NO_DOTENV=1 expo start --offline --localhost",
+    "ios": "EXPO_NO_TELEMETRY=1 EXPO_NO_DOTENV=1 expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "expo": "57.0.34",
+    "expo-crypto": "57.0.4",
+    "expo-document-picker": "57.0.3",
+    "expo-file-system": "57.0.7",
+    "expo-image-picker": "57.0.22",
+    "expo-print": "57.0.2",
+    "expo-secure-store": "57.0.4",
+    "expo-sharing": "57.0.27",
+    "expo-sqlite": "57.0.6",
+    "expo-video": "57.0.5",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "5.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "typescript": "5.9.3",
+    "vitest": "4.0.15"
+  }
+}

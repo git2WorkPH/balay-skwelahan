@@ -11,3 +11,6 @@ xcuserdata/
 /apps/mobile/LocalSigning.xcconfig
 /docs/
 /README.md
+/apps/expo-comparison/.expo/
+/apps/expo-comparison/ios/
+/apps/expo-comparison/android/

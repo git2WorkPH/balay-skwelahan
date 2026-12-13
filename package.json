@@ -8,9 +8,9 @@
     "pair": "node infrastructure/pair.mjs",
     "cert:lan": "node infrastructure/cert-lan.mjs",
     "migrate": "node infrastructure/migrate.mjs",
-    "lint": "oxlint apps/api/src",
-    "typecheck": "pnpm --filter @skwelahan-balay/api typecheck",
-    "test": "pnpm --filter @skwelahan-balay/api test"
+    "lint": "oxlint apps/api/src apps/expo-comparison/src",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test"
   },
   "devDependencies": { "oxlint": "1.56.0" }
 }

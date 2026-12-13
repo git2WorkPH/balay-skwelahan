@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Skwelahan-Balay Expo",
+    "slug": "skwelahan-balay-expo-comparison",
+    "version": "0.1.0",
+    "platforms": [
+      "ios"
+    ],
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-secure-store"
+    ],
+    "updates": {
+      "enabled": false
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "local.skwelahanbalay.expo",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Connect to the private Skwelahan-Balay server on your home network.",
+        "NSCameraUsageDescription": "Scan the pairing QR on your Mac or capture learning evidence.",
+        "NSMicrophoneUsageDescription": "Record audio with learning videos.",
+        "NSPhotoLibraryUsageDescription": "Select a learning sample.",
+        "NSBonjourServices": [
+          "_skwelahan._tcp"
+        ]
+      }
+    }
+  }
+}

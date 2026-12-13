@@ -8,7 +8,7 @@ services:
     volumes:
       - database:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"${POSTGRES_USER}\" -d \"${POSTGRES_DB}\""]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 3s
       timeout: 2s
       retries: 20
@@ -25,7 +25,9 @@ services:
       db: {condition: service_healthy}
     networks: [database]
   api:
-    tmpfs: ["/tmp:size=32m,mode=1777,noexec,nosuid,nodev"]
+    volumes: ["portfolio:/private-media"]
+    tmpfs: ["/tmp:size=144m,mode=1777,noexec,nosuid,nodev"]
+    mem_limit: 1g
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -56,6 +58,7 @@ networks:
   backend: {internal: true}
   database: {internal: true}
 volumes:
+  portfolio: {}
   database: {}
 secrets:
   setup_code:

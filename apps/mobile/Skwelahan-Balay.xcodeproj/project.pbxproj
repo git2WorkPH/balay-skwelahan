@@ -7,20 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		C70000000000000000000200 /* MacLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000100 /* MacLink.swift */; };
 		A00000000000000000000016 /* SkwelahanBalayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012 /* SkwelahanBalayApp.swift */; };
 		A00000000000000000000017 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* Connection.swift */; };
 		A00000000000000000000019 /* FoundationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018 /* FoundationModel.swift */; };
 		B00000000000000000000200 /* CurriculumClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000100 /* CurriculumClient.swift */; };
 		B00000000000000000000201 /* CurriculumScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000101 /* CurriculumScreen.swift */; };
 		B00000000000000000000202 /* EducationPlanPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000102 /* EducationPlanPDF.swift */; };
-		C00000000000000000000200 /* PlannerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000100; };
-		C00000000000000000000201 /* PlannerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000101; };
-		C00000000000000000000202 /* PlannerEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000102; };
+		B60000000000000000000200 /* Reports.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60000000000000000000100 /* Reports.swift */; };
+		C70000000000000000000200 /* MacLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000100 /* MacLink.swift */; };
+		B70000000000000000000200 /* Offline.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70000000000000000000100 /* Offline.swift */; };
+		C00000000000000000000200 /* PlannerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000100 /* PlannerClient.swift */; };
+		C00000000000000000000201 /* PlannerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000101 /* PlannerScreen.swift */; };
+		C00000000000000000000202 /* PlannerEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000102 /* PlannerEditors.swift */; };
+		E00000000000000000000200 /* ResourceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00000000000000000000100 /* ResourceClient.swift */; };
+		E00000000000000000000201 /* ResourceLibraryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00000000000000000000101 /* ResourceLibraryScreen.swift */; };
+		F00000000000000000000200 /* Portfolio.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000100 /* Portfolio.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		C70000000000000000000100 /* MacLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../expo-comparison/modules/mac-link/ios/MacLink.swift"; sourceTree = "<group>"; };
 		A00000000000000000000009 /* Skwelahan-Balay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "Skwelahan-Balay.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000012 /* SkwelahanBalayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkwelahanBalayApp.swift; sourceTree = "<group>"; };
 		A00000000000000000000013 /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
@@ -28,10 +32,16 @@
 		B00000000000000000000100 /* CurriculumClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurriculumClient.swift; sourceTree = "<group>"; };
 		B00000000000000000000101 /* CurriculumScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurriculumScreen.swift; sourceTree = "<group>"; };
 		B00000000000000000000102 /* EducationPlanPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EducationPlanPDF.swift; sourceTree = "<group>"; };
+		B60000000000000000000100 /* Reports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reports.swift; sourceTree = "<group>"; };
+		C70000000000000000000100 /* MacLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../expo-comparison/modules/mac-link/ios/MacLink.swift"; sourceTree = "<group>"; };
+		B70000000000000000000100 /* Offline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Offline.swift; sourceTree = "<group>"; };
 		C00000000000000000000100 /* PlannerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerClient.swift; sourceTree = "<group>"; };
 		C00000000000000000000101 /* PlannerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerScreen.swift; sourceTree = "<group>"; };
 		C00000000000000000000102 /* PlannerEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerEditors.swift; sourceTree = "<group>"; };
 		D00000000000000000000100 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		E00000000000000000000100 /* ResourceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceClient.swift; sourceTree = "<group>"; };
+		E00000000000000000000101 /* ResourceLibraryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceLibraryScreen.swift; sourceTree = "<group>"; };
+		F00000000000000000000100 /* Portfolio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Portfolio.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -57,8 +67,13 @@
 			children = (
 				A00000000000000000000012 /* SkwelahanBalayApp.swift */,
 				A00000000000000000000013 /* Connection.swift */,
-				C70000000000000000000100 /* MacLink.swift */,
 				A00000000000000000000018 /* FoundationModel.swift */,
+				E00000000000000000000101 /* ResourceLibraryScreen.swift */,
+				E00000000000000000000100 /* ResourceClient.swift */,
+				F00000000000000000000100 /* Portfolio.swift */,
+				B60000000000000000000100 /* Reports.swift */,
+				C70000000000000000000100 /* MacLink.swift */,
+				B70000000000000000000100 /* Offline.swift */,
 				C00000000000000000000102 /* PlannerEditors.swift */,
 				C00000000000000000000101 /* PlannerScreen.swift */,
 				C00000000000000000000100 /* PlannerClient.swift */,
@@ -121,8 +136,13 @@
 			files = (
 				A00000000000000000000016 /* SkwelahanBalayApp.swift in Sources */,
 				A00000000000000000000017 /* Connection.swift in Sources */,
-				C70000000000000000000200 /* MacLink.swift in Sources */,
 				A00000000000000000000019 /* FoundationModel.swift in Sources */,
+				E00000000000000000000201 /* ResourceLibraryScreen.swift in Sources */,
+				E00000000000000000000200 /* ResourceClient.swift in Sources */,
+				F00000000000000000000200 /* Portfolio.swift in Sources */,
+				B60000000000000000000200 /* Reports.swift in Sources */,
+				C70000000000000000000200 /* MacLink.swift in Sources */,
+				B70000000000000000000200 /* Offline.swift in Sources */,
 				C00000000000000000000202 /* PlannerEditors.swift in Sources */,
 				C00000000000000000000201 /* PlannerScreen.swift in Sources */,
 				C00000000000000000000200 /* PlannerClient.swift in Sources */,
@@ -216,11 +236,13 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing QR on your Mac.";
-				INFOPLIST_FILE = Bonjour.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Skwelahan-Balay";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private Skwelahan-Balay server on your home network.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing QR on your Mac or capture learning evidence.";
+				INFOPLIST_FILE = Bonjour.plist;
+                INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private Skwelahan-Balay server on your home network.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record sound with learning videos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select a learning photo or video.";
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -240,11 +262,13 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing QR on your Mac.";
-				INFOPLIST_FILE = Bonjour.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Skwelahan-Balay";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private Skwelahan-Balay server on your home network.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing QR on your Mac or capture learning evidence.";
+				INFOPLIST_FILE = Bonjour.plist;
+                INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private Skwelahan-Balay server on your home network.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record sound with learning videos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select a learning photo or video.";
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

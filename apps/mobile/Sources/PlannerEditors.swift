@@ -150,6 +150,7 @@ struct OccurrenceEditor: View {
     @State private var actualMinutes = 30
     @State private var observation: RecordDraft?
     @State private var duplicate: LessonDraft?
+    @State private var showsResources = false
     @State private var showCancelConfirmation = false
     @State private var busy = false
     @State private var errorMessage: String?
@@ -199,6 +200,9 @@ struct OccurrenceEditor: View {
                         Button("Cancel lesson", role: .destructive) { showCancelConfirmation = true }
                     }
                 }
+                Section("Resources") {
+                    Button("Manage linked resources") { showsResources = true }
+                }
                 Section("Lesson history") {
                     Button("Duplicate as new lesson") {
                         duplicate = LessonDraft(title: occurrence.title, subject: occurrence.subject, instructions: occurrence.instructions,
@@ -218,6 +222,12 @@ struct OccurrenceEditor: View {
             }
             .onAppear { prepareDrafts() }
             .sheet(item: $observation) { draft in LearningRecordEditor(client: client, learners: learners, draft: draft) }
+            .sheet(isPresented: $showsResources) {
+                NavigationStack {
+                    ResourceLibraryScreen(client: client.resources, lesson: occurrence)
+                        .toolbar { Button("Done") { showsResources = false } }
+                }
+            }
             .sheet(item: $duplicate) { draft in LessonEditor(client: client, learners: learners, draft: draft) }
         }
         .environment(\.timeZone, LearningDates.timezone)

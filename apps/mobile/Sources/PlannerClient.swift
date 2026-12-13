@@ -116,6 +116,8 @@ struct PlannerClient {
         self.token = token
     }
 
+    var resources: ResourceClient { ResourceClient(client: client, token: token) }
+
     func load(from: Date, to: Date, learner: UUID?) async throws -> PlannerCalendar {
         var query = [
             URLQueryItem(name: "from", value: LearningDates.day(from)),
