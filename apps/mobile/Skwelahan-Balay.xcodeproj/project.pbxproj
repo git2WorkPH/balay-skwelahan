@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C70000000000000000000200 /* MacLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000100 /* MacLink.swift */; };
 		A00000000000000000000016 /* SkwelahanBalayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012 /* SkwelahanBalayApp.swift */; };
 		A00000000000000000000017 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* Connection.swift */; };
 		A00000000000000000000019 /* FoundationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018 /* FoundationModel.swift */; };
@@ -19,6 +20,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C70000000000000000000100 /* MacLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../expo-comparison/modules/mac-link/ios/MacLink.swift"; sourceTree = "<group>"; };
 		A00000000000000000000009 /* Skwelahan-Balay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "Skwelahan-Balay.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000012 /* SkwelahanBalayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkwelahanBalayApp.swift; sourceTree = "<group>"; };
 		A00000000000000000000013 /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
@@ -55,6 +57,7 @@
 			children = (
 				A00000000000000000000012 /* SkwelahanBalayApp.swift */,
 				A00000000000000000000013 /* Connection.swift */,
+				C70000000000000000000100 /* MacLink.swift */,
 				A00000000000000000000018 /* FoundationModel.swift */,
 				C00000000000000000000102 /* PlannerEditors.swift */,
 				C00000000000000000000101 /* PlannerScreen.swift */,
@@ -118,6 +121,7 @@
 			files = (
 				A00000000000000000000016 /* SkwelahanBalayApp.swift in Sources */,
 				A00000000000000000000017 /* Connection.swift in Sources */,
+				C70000000000000000000200 /* MacLink.swift in Sources */,
 				A00000000000000000000019 /* FoundationModel.swift in Sources */,
 				C00000000000000000000202 /* PlannerEditors.swift in Sources */,
 				C00000000000000000000201 /* PlannerScreen.swift in Sources */,
@@ -212,6 +216,8 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing QR on your Mac.";
+				INFOPLIST_FILE = Bonjour.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Skwelahan-Balay";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private Skwelahan-Balay server on your home network.";
@@ -234,6 +240,8 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the pairing QR on your Mac.";
+				INFOPLIST_FILE = Bonjour.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Skwelahan-Balay";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private Skwelahan-Balay server on your home network.";

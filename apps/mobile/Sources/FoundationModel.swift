@@ -1,3 +1,4 @@
+import UIKit
 import Foundation
 import Combine
 
@@ -83,9 +84,40 @@ final class FoundationModel: ObservableObject {
         learnerName = ""
     }
 
+    private let scanner = LinkScanner()
+    func scanMac() {
+        guard !busy,let scene=UIApplication.shared.connectedScenes.compactMap({$0 as? UIWindowScene}).first(where:{$0.activationState == .foregroundActive}),
+              let presenter=scene.keyWindow?.rootViewController else {return}
+        scanner.scan(from:presenter) { [weak self] result in
+            guard let self else {return}
+            switch result {
+            case .failure(LinkFailure.cancelled): break
+            case .failure: self.errorMessage="Camera unavailable. Allow camera access or use manual connection."
+            case .success(let ticket): self.run { try await self.pair(ticket) }
+            }
+        }
+    }
+    private func pair(_ ticket:MacTicket) async throws {
+        let server=try ServerAddress(ticket.origin)
+        let connection=FoundationClient(address:server,pin:ticket.pin)
+        let session=try await connection.signIn(path:"v1/pair",fields:["code":ticket.code])
+        guard MacTicket.validHex(session) else {throw ConnectionError.invalidResponse}
+        let profiles=try await connection.learners(token:session)
+        try DeviceCredentials.save(session,for:server,pin:ticket.pin)
+        UserDefaults.standard.set(ticket.origin,forKey:"homelearn.server")
+        address=ticket.origin
+        client=connection
+        learners=profiles
+        token=session
+    }
+    func restorePairing() {
+        guard !busy,client == nil,let saved=try? ServerAddress(address),
+              (try? DeviceCredentials.pin(for:saved)) != nil else {return}
+        run(connect)
+    }
     func connect() async throws {
         let server = try ServerAddress(address)
-        let connection = FoundationClient(address: server)
+        let connection = FoundationClient(address: server, pin: try DeviceCredentials.pin(for: server))
         try await connection.checkServer()
         UserDefaults.standard.set(server.url.absoluteString, forKey: "homelearn.server")
         client = connection

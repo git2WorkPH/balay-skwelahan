@@ -1,3 +1,4 @@
+import type { PairDevice } from './pairing.js';
 import Fastify from 'fastify';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
@@ -20,7 +21,7 @@ const problemResponse = jsonSchema(z.object({ code: z.string() }));
 const learnerResponse = z.object({ id: z.uuid(), displayName: z.string() });
 const secured = [{ bearer: [] }];
 
-export async function buildHttp(application: HouseholdApplication, dummyHash: string, curriculum: CurriculumApplication, planner: PlannerApplication) {
+export async function buildHttp(application: HouseholdApplication, dummyHash: string, curriculum: CurriculumApplication, planner: PlannerApplication, pairing?: PairDevice) {
   const api = Fastify({ logger: false, bodyLimit: 8192, ajv: { customOptions: { coerceTypes: false, removeAdditional: false } } });
   await api.register(rateLimit, { max: 120, timeWindow: '1 minute' });
   await api.register(swagger, {
@@ -38,6 +39,13 @@ export async function buildHttp(application: HouseholdApplication, dummyHash: st
   api.get('/openapi.json', { schema: { hide: true } }, async () => api.swagger());
 
   const strictRate = { rateLimit: { max: 6, timeWindow: '1 minute' } };
+  if (pairing) {
+    const ticket = z.strictObject({code:z.string().regex(/^[a-f0-9]{64}$/)});
+    api.post('/v1/pair',{config:strictRate,schema:{body:jsonSchema(ticket),response:{200:sessionResponse,403:problemResponse}}},async(req,reply)=>{
+      const result=await pairing.redeem(ticket.parse(req.body).code);
+      return result ?? reply.code(403).send(unauthorised);
+    });
+  }
   api.post('/v1/setup', {
     config: strictRate, schema: { body: jsonSchema(bootstrapInput), response: { 201: sessionResponse, 400: problemResponse, 403: problemResponse } },
   }, async (request, reply) => {

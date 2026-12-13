@@ -21,6 +21,8 @@ private struct FoundationScreen: View {
                     authentication
                 } else {
                     Section("Local server") {
+                        Button("Scan Mac QR code") { model.scanMac() }
+                        Text("On your Mac, run pnpm pair. Scan only the code shown on your own Mac.").font(.footnote)
                         TextField("HTTPS server address", text: $model.address)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -34,6 +36,7 @@ private struct FoundationScreen: View {
             .disabled(model.busy)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Skwelahan-Balay")
+            .task { model.restorePairing() }
         }
     }
 

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
+import { migrationDiagnostic } from './migration-diagnostic.js';
 
 async function migrate() {
   const { DATABASE_URL, APP_DATABASE_URL } = process.env;
@@ -15,6 +16,7 @@ async function migrate() {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query('SELECT pg_advisory_xact_lock(620490247)');
       await client.query(await readFile(new URL('../migrations/001-foundation.sql', import.meta.url), 'utf8'));
       await client.query(await readFile(new URL('../migrations/002-curriculum.sql', import.meta.url), 'utf8'));
       await client.query(await readFile(new URL('../migrations/003-planner.sql', import.meta.url), 'utf8'));
@@ -43,7 +45,7 @@ async function migrate() {
   }
 }
 
-migrate().catch(() => {
-  console.error('Database migration failed.');
+migrate().catch((error: unknown) => {
+  console.error('Database migration failed.', migrationDiagnostic(error));
   process.exitCode = 1;
 });

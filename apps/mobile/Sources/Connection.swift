@@ -58,12 +58,16 @@ struct FoundationClient {
     let address: ServerAddress
     private let session: URLSession
 
-    init(address: ServerAddress) {
+    init(address: ServerAddress, pin: String? = nil) {
         self.address = address
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 12
         config.httpShouldSetCookies = false
-        session = URLSession(configuration: config, delegate: NoRedirects(), delegateQueue: nil)
+        if let pin {
+            session = URLSession(configuration:config,delegate:MacPin(pin:pin,host:address.url.host ?? ""),delegateQueue:nil)
+        } else {
+            session = URLSession(configuration: config, delegate: NoRedirects(), delegateQueue: nil)
+        }
     }
 
     func checkServer() async throws {
@@ -136,7 +140,7 @@ enum DeviceCredentials {
         ]
     }
 
-    static func load(for address: ServerAddress) throws -> String? {
+    private static func raw(for address: ServerAddress) throws -> String? {
         var request = query(for: address)
         request[kSecReturnData as String] = true
         var result: CFTypeRef?
@@ -147,7 +151,19 @@ enum DeviceCredentials {
         return token
     }
 
-    static func save(_ token: String, for address: ServerAddress) throws {
+    static func load(for address:ServerAddress) throws -> String? {
+        guard let value = try raw(for:address) else { return nil }
+        let token = String(value.prefix(64))
+        guard MacTicket.validHex(token),value.count==64 || (value.count==128 && MacTicket.validHex(String(value.suffix(64)))) else { throw ConnectionError.credentialStorage }
+        return token
+    }
+    static func pin(for address:ServerAddress) throws -> String? {
+        guard let value=try raw(for:address),value.count != 64 else { return nil }
+        guard value.count==128, MacTicket.validHex(String(value.suffix(64))) else {throw ConnectionError.credentialStorage}
+        return String(value.suffix(64))
+    }
+    static func save(_ token: String, for address: ServerAddress, pin: String? = nil) throws {
+        let token = token + (pin ?? "")
         let lookup = query(for: address)
         var request = lookup
         request[kSecValueData as String] = Data(token.utf8)

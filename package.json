@@ -4,6 +4,9 @@
   "engines": { "node": ">=24" },
   "packageManager": "pnpm@10.33.3",
   "scripts": {
+    "start": "node infrastructure/start.mjs",
+    "pair": "node infrastructure/pair.mjs",
+    "migrate": "node infrastructure/migrate.mjs",
     "lint": "oxlint apps/api/src",
     "typecheck": "pnpm --filter @skwelahan-balay/api typecheck",
     "test": "pnpm --filter @skwelahan-balay/api test"

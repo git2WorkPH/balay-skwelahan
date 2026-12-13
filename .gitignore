@@ -4,6 +4,8 @@ dist/
 DerivedData/
 local-secrets/
 .env
+.env.*
+/compose.override.yaml
 xcuserdata/
 .DS_Store
 /apps/mobile/LocalSigning.xcconfig
